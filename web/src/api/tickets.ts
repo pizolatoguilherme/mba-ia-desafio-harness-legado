@@ -2,7 +2,7 @@ import { API_URL } from '../config/env'
 import { apiFetch, getToken } from './client'
 import type { TicketCategory, TicketPriority, TicketStatus, TriageStatus } from '../domain/ticket'
 
-export type Ticket = {
+type Ticket = {
   id: string
   title: string
   description: string
@@ -16,7 +16,7 @@ export type Ticket = {
   updatedAt: string
 }
 
-export type Reply = {
+type Reply = {
   id: string
   ticketId: string
   authorId: string
