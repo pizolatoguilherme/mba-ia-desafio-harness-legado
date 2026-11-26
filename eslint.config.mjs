@@ -30,7 +30,8 @@ export default tseslint.config(
         'error',
         {
           vars: 'all',
-          args: 'after-used',
+          // 'all': parâmetro sem uso antes de um usado também é acusado (com 'after-used' passava).
+          args: 'all',
           // error handler do Express precisa de 4 parâmetros: (_err, _req, res, _next)
           argsIgnorePattern: '^_',
           caughtErrors: 'all',

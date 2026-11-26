@@ -1,0 +1,3 @@
+export function aplicaDesconto(cliente: string, valor: number): number {
+  return valor * 0.9
+}
