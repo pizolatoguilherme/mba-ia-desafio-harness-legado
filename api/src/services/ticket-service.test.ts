@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TicketService, formatTicketRef } from './ticket-service'
+import { TicketService } from './ticket-service'
+import { formatTicketRef } from './ticket-ref'
 import { HttpError } from '../http/errors'
 import { CurrentUser, Ticket } from '../domain/ticket'
 import { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
