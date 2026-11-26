@@ -5,8 +5,16 @@ services:
       POSTGRES_USER: balcao
       POSTGRES_PASSWORD: balcao
       POSTGRES_DB: balcao
+    # `npm run up` escolhe uma porta livre por cópia (BALCAO_DB_PORT) e usa um
+    # projeto compose próprio (-p balcao-<id>), que isola container e volume.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${BALCAO_DB_PORT:-5432}:5432"
+    healthcheck:
+      # TCP de propósito: durante a inicialização o servidor temporário só escuta no socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U balcao -d balcao"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
     volumes:
       - pgdata:/var/lib/postgresql/data
 

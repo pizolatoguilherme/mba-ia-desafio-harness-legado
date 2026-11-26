@@ -13,6 +13,8 @@ Central de chamados. Clientes abrem chamados, uma IA faz a triagem (categoria e 
 
 ## Como subir
 
+**Atalho:** na raiz, `npm run up` faz tudo abaixo para esta cópia (portas livres, Postgres próprio, `api/.env`, migrations, seed, API, worker e front) e mostra os endereços; `npm run down` derruba (`npm run down -- --volumes` apaga também o banco). Os passos manuais abaixo valem para uma cópia única.
+
 Siga os passos na ordem. Cada parte roda em um terminal separado.
 
 **1.** Na raiz do projeto, suba o banco (Postgres 16 na porta 5432, banco `balcao`, usuário e senha `balcao`):

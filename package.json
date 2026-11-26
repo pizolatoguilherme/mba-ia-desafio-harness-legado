@@ -1,0 +1,13 @@
+{
+  "name": "balcao",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ambiente local do Balcão: npm run up / npm run down",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node scripts/up.mjs",
+    "down": "node scripts/down.mjs"
+  }
+}
