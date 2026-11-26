@@ -126,9 +126,12 @@ export function checkTypeExports() {
       const sf = ts.createSourceFile(f.abs, text, ts.ScriptTarget.Latest, true, scriptKind(f.abs))
       const isTs = TS_EXTS.some((e) => f.abs.endsWith(e))
       const localTypes = new Map()
+      const wsRoot = path.join(ROOT, ws) + path.sep
       const use = (spec, name) => {
         const target = resolveRelative(f.abs, spec)
-        if (target) used.add(`${target}#${name}`)
+        // Import entre workspaces (web -> api) é proibido pela G8 e não conta
+        // como uso: senão um import ilegal esconderia um tipo morto na api.
+        if (target && target.startsWith(wsRoot)) used.add(`${target}#${name}`)
       }
       const visit = (node) => {
         if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {

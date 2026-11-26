@@ -1,0 +1,3 @@
+import type { SoPeloWeb } from '../../api/src/domain/so-pelo-web'
+
+export const idDe = (s: SoPeloWeb): number => s.id
