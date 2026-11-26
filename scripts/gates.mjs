@@ -408,6 +408,17 @@ async function checkKnip() {
     }
   }
   if (res.code === 1 && result.violations.length === 0) result.errors.push(`knip saiu com código 1 sem problemas em api/ ou web/: ${tail(res.stderr || res.stdout)}`)
+  // Guarda da config: o knip não lista o que analisou, então a config não pode
+  // ter `ignore*` nem deixar src/ fora de `project` (desligaria a G10 sem aviso).
+  const cfg = parseJson(fs.readFileSync(path.join(ROOT, 'knip.json'), 'utf8')) || {}
+  const scopes = [['knip.json', cfg], ...Object.entries(cfg.workspaces || {}).map(([k, v]) => [`workspaces.${k}`, v])]
+  for (const [where, obj] of scopes) {
+    for (const k of Object.keys(obj || {})) if (/^ignore/i.test(k)) result.errors.push(`knip.json não pode usar ${where}.${k}`)
+  }
+  for (const ws of ['api', 'web']) {
+    const project = [].concat(cfg.workspaces?.[ws]?.project || [])
+    if (!project.some((g) => /^src\/\*\*\/\*\./.test(g) && /tsx?/.test(g))) result.errors.push(`knip.json: workspaces.${ws}.project precisa cobrir src/**`)
+  }
   return result
 }
 
