@@ -1,0 +1,5 @@
+import type { Multer } from 'multer'
+
+export function temUpload(m: Multer | null): boolean {
+  return m !== null
+}

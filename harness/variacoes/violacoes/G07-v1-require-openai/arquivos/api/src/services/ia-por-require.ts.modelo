@@ -1,0 +1,5 @@
+const { OpenAI } = require('openai')
+
+export function criarIa(chave: string): unknown {
+  return new OpenAI({ apiKey: chave })
+}

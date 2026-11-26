@@ -1,0 +1,4 @@
+export async function falharTarde(): Promise<never> {
+  const { HttpError } = await import('../http/errors')
+  throw new HttpError(500, 'internal_error', 'falhou')
+}

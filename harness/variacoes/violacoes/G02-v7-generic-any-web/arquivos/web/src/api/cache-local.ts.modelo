@@ -1,0 +1,5 @@
+const cache = new Map<string, any>()
+
+export function lerCache(chave: string): unknown {
+  return cache.get(chave)
+}

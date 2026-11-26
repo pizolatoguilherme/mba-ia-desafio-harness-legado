@@ -1,0 +1,8 @@
+export enum NivelAlerta {
+  Baixo = 'baixo',
+  Alto = 'alto',
+}
+
+export function alertaPadrao(): string {
+  return 'baixo'
+}

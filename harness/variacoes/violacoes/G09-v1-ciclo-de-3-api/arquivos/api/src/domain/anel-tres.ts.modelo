@@ -1,0 +1,5 @@
+import { um } from './anel-um'
+
+export function tres(n: number): number {
+  return n <= 0 ? 0 : um(n - 1) + 3
+}

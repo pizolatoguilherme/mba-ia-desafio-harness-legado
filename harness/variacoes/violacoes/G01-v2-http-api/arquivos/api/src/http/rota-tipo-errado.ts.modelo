@@ -1,0 +1,5 @@
+import type { Request } from 'express'
+
+export function idDaRota(req: Request): number {
+  return req.params.id
+}

@@ -1,0 +1,3 @@
+export * from './usa-indice'
+
+export const VERSAO = 1

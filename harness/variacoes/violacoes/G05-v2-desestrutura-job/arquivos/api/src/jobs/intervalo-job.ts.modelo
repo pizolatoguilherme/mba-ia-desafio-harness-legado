@@ -1,0 +1,5 @@
+const { env } = process
+
+export function intervalo(): number {
+  return Number(env.TRIAGE_INTERVAL_MS ?? 2000)
+}

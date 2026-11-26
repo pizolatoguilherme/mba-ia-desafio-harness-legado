@@ -1,0 +1,3 @@
+import type { Pai } from './tipo-pai'
+
+export type Filho = { nome: string; pai?: Pai }

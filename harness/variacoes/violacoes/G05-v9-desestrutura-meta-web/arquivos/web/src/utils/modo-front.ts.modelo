@@ -1,0 +1,5 @@
+const { env } = import.meta
+
+export function modoFront(): string {
+  return env.MODE
+}

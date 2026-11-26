@@ -1,0 +1,3 @@
+export function lerCampo(obj: object): string {
+  return String((obj as any).campo)
+}

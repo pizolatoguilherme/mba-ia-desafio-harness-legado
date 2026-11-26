@@ -1,0 +1,1 @@
+export const atrasoPadrao: string = 2000

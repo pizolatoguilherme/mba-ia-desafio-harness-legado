@@ -1,0 +1,5 @@
+import { VERSAO } from './indice-servicos'
+
+export function versao(): number {
+  return VERSAO
+}

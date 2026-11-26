@@ -1,0 +1,5 @@
+const { PrismaClient } = require('@prisma/client')
+
+export function criarBanco(): unknown {
+  return new PrismaClient()
+}

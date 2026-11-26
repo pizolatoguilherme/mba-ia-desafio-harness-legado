@@ -1,0 +1,4 @@
+export async function carregarRepositorio() {
+  const modulo = await import('../../repositories/ticket-repository')
+  return modulo.ticketRepository
+}

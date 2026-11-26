@@ -1,0 +1,3 @@
+import prismaPkg = require('@prisma/client')
+
+export type Banco = prismaPkg.PrismaClient

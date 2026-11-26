@@ -1,0 +1,4 @@
+export default function PaginaRascunho() {
+  const rascunho = 'texto guardado'
+  return <p>Rascunho</p>
+}

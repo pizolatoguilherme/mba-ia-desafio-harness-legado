@@ -1,0 +1,5 @@
+import { type TicketFilter } from '../repositories/ticket-repository'
+
+export function filtroVazio(): TicketFilter {
+  return {}
+}

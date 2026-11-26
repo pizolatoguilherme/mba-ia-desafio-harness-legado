@@ -1,0 +1,5 @@
+import proc from 'node:process'
+
+export function chaveIa(): string {
+  return proc.env.OPENAI_API_KEY ?? ''
+}

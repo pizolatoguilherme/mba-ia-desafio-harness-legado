@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest'
+import { alertaPadrao } from './nivel-alerta'
+
+describe('alertaPadrao', () => {
+  it('é baixo', () => {
+    expect(alertaPadrao()).toBe('baixo')
+  })
+})

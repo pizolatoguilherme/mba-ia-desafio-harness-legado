@@ -1,0 +1,5 @@
+import type { Decimal } from '@prisma/client/runtime/library'
+
+export function emTexto(valor: Decimal): string {
+  return valor.toString()
+}

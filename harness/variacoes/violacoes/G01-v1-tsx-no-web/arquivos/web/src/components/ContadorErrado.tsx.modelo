@@ -1,0 +1,4 @@
+export default function ContadorErrado({ total }: { total: number }) {
+  const texto: number = `${total} chamados`
+  return <span>{texto}</span>
+}

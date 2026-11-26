@@ -1,0 +1,5 @@
+import { dois } from './anel-dois'
+
+export function um(n: number): number {
+  return n <= 0 ? 0 : dois(n - 1) + 1
+}

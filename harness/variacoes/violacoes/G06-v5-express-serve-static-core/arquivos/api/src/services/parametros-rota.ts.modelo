@@ -1,0 +1,5 @@
+import type { ParamsDictionary } from 'express-serve-static-core'
+
+export function idDe(params: ParamsDictionary): string {
+  return params.id ?? ''
+}

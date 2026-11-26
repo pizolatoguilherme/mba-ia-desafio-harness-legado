@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest'
+import { normalizarTermo } from './filtro-avancado'
+
+describe('normalizarTermo', () => {
+  it('normaliza', () => {
+    expect(normalizarTermo(' Oi ')).toBe('oi')
+  })
+})

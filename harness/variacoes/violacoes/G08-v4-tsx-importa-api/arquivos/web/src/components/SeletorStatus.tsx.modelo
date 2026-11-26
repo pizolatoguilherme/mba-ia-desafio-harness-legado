@@ -1,0 +1,5 @@
+import { TICKET_STATUSES } from '../../../api/src/domain/ticket'
+
+export default function SeletorStatus() {
+  return <select>{TICKET_STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
+}

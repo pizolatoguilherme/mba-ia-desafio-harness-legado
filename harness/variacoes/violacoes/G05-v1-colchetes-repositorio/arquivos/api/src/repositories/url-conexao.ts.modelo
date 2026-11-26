@@ -1,0 +1,3 @@
+export function urlConexao(): string {
+  return process['env'].DATABASE_URL ?? ''
+}

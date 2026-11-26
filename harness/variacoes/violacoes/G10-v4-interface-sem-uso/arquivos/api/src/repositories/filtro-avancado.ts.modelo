@@ -1,0 +1,7 @@
+export interface FiltroAvancado {
+  termo: string
+}
+
+export function normalizarTermo(termo: string): string {
+  return termo.trim().toLowerCase()
+}

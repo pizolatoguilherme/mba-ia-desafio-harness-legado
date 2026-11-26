@@ -1,0 +1,5 @@
+import type { ChatCompletion } from 'openai/resources'
+
+export function textoDa(resposta: ChatCompletion): string {
+  return resposta.choices[0]?.message.content ?? ''
+}

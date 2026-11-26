@@ -1,0 +1,9 @@
+import { describe, expect, it } from 'vitest'
+
+const config = JSON.parse('{nao e json')
+
+describe('config', () => {
+  it('carrega', () => {
+    expect(config).toBeTruthy()
+  })
+})

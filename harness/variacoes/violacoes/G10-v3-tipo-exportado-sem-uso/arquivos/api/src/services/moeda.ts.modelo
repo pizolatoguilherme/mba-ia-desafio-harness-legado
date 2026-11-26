@@ -1,0 +1,5 @@
+export type Moeda = 'BRL' | 'USD'
+
+export function formatarValor(valor: number, moeda: Moeda): string {
+  return `${moeda} ${valor.toFixed(2)}`
+}

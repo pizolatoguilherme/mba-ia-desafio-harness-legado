@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest'
+import { formatarValor } from './moeda'
+
+describe('formatarValor', () => {
+  it('formata', () => {
+    expect(formatarValor(2, 'BRL')).toBe('BRL 2.00')
+  })
+})

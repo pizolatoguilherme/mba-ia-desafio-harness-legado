@@ -1,0 +1,3 @@
+export function segredo(): string {
+  return (process as NodeJS.Process)?.env?.JWT_SECRET ?? 'x'
+}

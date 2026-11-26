@@ -1,0 +1,5 @@
+export async function modelos(chave: string): Promise<number> {
+  const { default: OpenAI } = await import('openai')
+  const lista = await new OpenAI({ apiKey: chave }).models.list()
+  return lista.data.length
+}

@@ -1,0 +1,3 @@
+import type { AuthService } from '../../../api/src/services/auth-service'
+
+export type Cadastro = Parameters<AuthService['register']>[0]

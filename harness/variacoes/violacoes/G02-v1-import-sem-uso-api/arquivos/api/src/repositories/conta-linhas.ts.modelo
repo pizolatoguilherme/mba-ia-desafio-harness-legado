@@ -1,0 +1,5 @@
+import path from 'path'
+
+export function contarLinhas(texto: string): number {
+  return texto.split('\n').length
+}

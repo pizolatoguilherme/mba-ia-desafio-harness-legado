@@ -1,0 +1,3 @@
+import { TICKET_STATUSES } from '../api/src/domain/ticket'
+
+export default { define: { STATUSES: JSON.stringify(TICKET_STATUSES) } }

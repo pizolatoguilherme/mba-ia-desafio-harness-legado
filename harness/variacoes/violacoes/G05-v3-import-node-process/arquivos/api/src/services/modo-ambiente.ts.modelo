@@ -1,0 +1,5 @@
+import { env } from 'node:process'
+
+export function modo(): string {
+  return env.NODE_ENV ?? 'development'
+}

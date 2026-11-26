@@ -1,0 +1,9 @@
+import { describe, expect, it } from 'vitest'
+import type { HttpError } from '../http/errors'
+
+describe('tipo do erro', () => {
+  it('tem status', () => {
+    const e = { status: 404 } as Pick<HttpError, 'status'>
+    expect(e.status).toBe(404)
+  })
+})

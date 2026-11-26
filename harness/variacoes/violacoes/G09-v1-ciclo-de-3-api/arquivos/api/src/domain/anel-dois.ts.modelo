@@ -1,0 +1,5 @@
+import { tres } from './anel-tres'
+
+export function dois(n: number): number {
+  return n <= 0 ? 0 : tres(n - 1) + 2
+}

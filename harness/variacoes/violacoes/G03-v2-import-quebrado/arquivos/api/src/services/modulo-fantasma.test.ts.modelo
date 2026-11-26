@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest'
+import { fantasma } from './modulo-que-nao-existe'
+
+describe('fantasma', () => {
+  it('existe', () => {
+    expect(fantasma).toBe(1)
+  })
+})

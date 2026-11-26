@@ -1,0 +1,5 @@
+const e = import.meta.env
+
+export default function PaginaConfig() {
+  return <p>{e.MODE}</p>
+}
