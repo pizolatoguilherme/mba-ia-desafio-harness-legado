@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "include": ["files", "dependencies", "exports", "nsExports", "types", "nsTypes", "enumMembers", "duplicates"],
+  "workspaces": {
+    "api": {
+      "entry": [
+        "src/main.ts",
+        "src/jobs/triage-worker.ts",
+        "prisma/seed.ts",
+        "src/**/*.test.ts",
+        "test/**/*.{ts,mts,js,mjs}",
+        "*.config.{ts,mts,cts,js,mjs,cjs}"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}",
+        "prisma/**/*.{ts,mts,cts,js,mjs,cjs}",
+        "test/**/*.{ts,mts,cts,js,mjs,cjs}",
+        "*.{ts,mts,cts,js,mjs,cjs}"
+      ]
+    },
+    "web": {
+      "entry": ["src/main.tsx", "index.html", "*.config.{ts,mts,cts,js,mjs,cjs}"],
+      "project": ["src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", "*.{ts,mts,cts,js,mjs,cjs}"]
+    }
+  }
+}
