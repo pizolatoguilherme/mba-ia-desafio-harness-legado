@@ -1,0 +1,173 @@
+Gates do Balcão: tsc (api), tsc (web), eslint, vitest (api), dependency-cruiser, g5-env, knip, g10-tipos
+
+Resumo:
+  [ok    ] G1               tsc (api)            0 violação(ões)  (3.9s)
+  [ok    ] G1               tsc (web)            0 violação(ões)  (3.4s)
+  [falhou] G2               eslint               17 violação(ões)  (2.8s)
+  [ok    ] G3               vitest (api)         0 violação(ões)  (2.3s)
+  [falhou] G4 G6 G7 G8 G9   dependency-cruiser   20 violação(ões)  (1.8s)
+  [falhou] G5               g5-env               13 violação(ões)  (0.8s)
+  [falhou] G10              knip                 15 violação(ões)  (2.2s)
+  [falhou] G10              g10-tipos            6 violação(ões)  (0.9s)
+
+--- eslint
+  api/src/http/errors.ts:13:40 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/errors.ts:13:91 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/errors.ts:23:35 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/middlewares/auth.ts:16:20 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/middlewares/auth.ts:17:14 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/middlewares/auth.ts:19:12 erro @typescript-eslint/no-unused-vars 'err' is defined but never used.
+  api/src/http/middlewares/auth.ts:26:26 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/routes/stats.ts:15:21 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/routes/stats.ts:20:23 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/routes/stats.ts:25:23 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/routes/tickets.ts:18:33 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/http/routes/tickets.ts:34:25 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/jobs/triage-worker.ts:25:19 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/repositories/reply-repository.ts:4:79 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/repositories/ticket-repository.ts:14:44 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/repositories/ticket-repository.ts:42:18 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.test.ts:5:36 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.test.ts:7:27 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.test.ts:18:24 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.test.ts:28:16 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.test.ts:33:16 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.test.ts:41:16 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.test.ts:49:16 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.ts:22:39 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/attachment-service.ts:57:14 erro @typescript-eslint/no-unused-vars 'err' is defined but never used.
+  api/src/services/auth-service.test.ts:6:10 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/auth-service.test.ts:16:40 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/auth-service.ts:19:37 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/ticket-service.test.ts:57:10 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/src/services/ticket-service.test.ts:73:14 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  api/vitest.integration.config.mts:5:9 erro no-empty Empty block statement.
+  web/src/pages/LoginPage.tsx:17:19 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  web/src/pages/NewTicketPage.tsx:19:19 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  web/src/pages/RegisterPage.tsx:19:19 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  web/src/pages/TicketDetailPage.tsx:55:19 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+  web/src/pages/TicketDetailPage.tsx:73:19 erro @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+
+--- dependency-cruiser
+  [G4-http-sem-repositories] api/src/http/routes/attachments.ts -> api/src/repositories/attachment-repository.ts
+  [G4-http-sem-repositories] api/src/http/routes/attachments.ts -> api/src/repositories/reply-repository.ts
+  [G4-http-sem-repositories] api/src/http/routes/attachments.ts -> api/src/repositories/ticket-repository.ts
+  [G4-http-sem-repositories] api/src/http/routes/auth.ts -> api/src/repositories/user-repository.ts
+  [G4-http-sem-repositories] api/src/http/routes/health.ts -> api/src/repositories/prisma.ts
+  [G4-http-sem-repositories] api/src/http/routes/stats.ts -> api/src/repositories/prisma.ts
+  [G4-http-sem-repositories] api/src/http/routes/tickets.ts -> api/src/repositories/attachment-repository.ts
+  [G4-http-sem-repositories] api/src/http/routes/tickets.ts -> api/src/repositories/reply-repository.ts
+  [G4-http-sem-repositories] api/src/http/routes/tickets.ts -> api/src/repositories/ticket-repository.ts
+  [G4-http-sem-repositories] api/src/http/routes/tickets.ts -> api/src/repositories/user-repository.ts
+  [G6-services-sem-express-multer] api/src/services/attachment-service.ts -> api/node_modules/express/index.js
+  [G6-services-sem-http] api/src/services/attachment-service.test.ts -> api/src/http/errors.ts
+  [G6-services-sem-http] api/src/services/attachment-service.ts -> api/src/http/errors.ts
+  [G6-services-sem-http] api/src/services/ticket-service.test.ts -> api/src/http/errors.ts
+  [G6-services-sem-http] api/src/services/ticket-service.ts -> api/src/http/errors.ts
+  [G7-openai-so-em-integrations] api/src/http/routes/tickets.ts -> api/node_modules/openai/index.d.ts
+  [G8-web-sem-api] web/src/api/tickets.ts -> api/src/domain/ticket.ts
+  [G8-web-sem-api] web/src/pages/TicketDetailPage.tsx -> api/src/domain/ticket.ts
+  [G9-sem-ciclo-api] ciclo: api/src/services/notification-service.ts -> api/src/services/ticket-service.ts -> api/src/services/notification-service.ts
+
+--- g5-env
+  api/src/http/middlewares/auth.ts:4 process.env
+  api/src/http/routes/tickets.ts:118 process.env
+  api/src/http/routes/tickets.ts:119 process.env
+  api/src/integrations/ai-client.ts:51 process.env
+  api/src/integrations/ai-client.ts:76 process.env
+  api/src/integrations/ai-client.ts:83 process.env
+  api/src/jobs/triage-worker.ts:5 process.env
+  api/src/jobs/triage-worker.ts:8 process.env
+  api/src/main.ts:3 process.env
+  api/src/services/attachment-service.ts:10 process.env
+  web/src/api/client.ts:1 import.meta.env
+  web/src/api/tickets.ts:79 import.meta.env
+  web/src/pages/TicketDetailPage.tsx:89 import.meta.env
+
+--- knip
+  api/src/utils/legacy-sla.ts: arquivo sem uso (nenhuma entrada chega nele)
+  web/package.json: dependencies "axios" declarada e sem uso
+  api/package.json: dependencies "lodash" declarada e sem uso
+  api/src/integrations/ai-client.ts:82 exports: suggestReply
+  api/src/services/ticket-service.ts:8 exports: PAGE_SIZE
+  api/src/services/ticket-service.ts:29 exports: calculateSlaDeadline
+  api/src/repositories/user-repository.ts:17 exports: PrismaUserRepository
+  api/src/repositories/ticket-repository.ts:19 exports: PrismaTicketRepository
+  api/src/repositories/reply-repository.ts:7 exports: PrismaReplyRepository
+  api/src/repositories/attachment-repository.ts:18 exports: PrismaAttachmentRepository
+  api/src/repositories/attachment-repository.ts:4 types: NewAttachment
+  web/src/utils/format.ts:5 exports: formatCurrency
+  web/src/api/client.ts:3 exports: ApiError
+  api/src/http/routes/tickets.ts:18 exports: toTicketJson
+  api/src/domain/ticket.ts:1 types: Role
+
+--- g10-tipos
+  api/src/domain/ticket.ts:1 type Role exportado e nunca importado
+  api/src/integrations/ai-client.ts:4 type Classification exportado e nunca importado
+  api/src/repositories/attachment-repository.ts:4 type NewAttachment exportado e nunca importado
+  web/src/api/auth.ts:3 type User exportado e nunca importado
+  web/src/api/tickets.ts:4 type Ticket exportado e nunca importado
+  web/src/api/tickets.ts:18 type Reply exportado e nunca importado
+
+Violações (59; regras G2 G4 G5 G6 G7 G8 G9 G10):
+G2 api/src/http/errors.ts — @typescript-eslint/no-explicit-any
+G2 api/src/http/middlewares/auth.ts — @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+G2 api/src/http/routes/stats.ts — @typescript-eslint/no-explicit-any
+G2 api/src/http/routes/tickets.ts — @typescript-eslint/no-explicit-any
+G2 api/src/jobs/triage-worker.ts — @typescript-eslint/no-explicit-any
+G2 api/src/repositories/reply-repository.ts — @typescript-eslint/no-explicit-any
+G2 api/src/repositories/ticket-repository.ts — @typescript-eslint/no-explicit-any
+G2 api/src/services/attachment-service.test.ts — @typescript-eslint/no-explicit-any
+G2 api/src/services/attachment-service.ts — @typescript-eslint/no-explicit-any, @typescript-eslint/no-unused-vars
+G2 api/src/services/auth-service.test.ts — @typescript-eslint/no-explicit-any
+G2 api/src/services/auth-service.ts — @typescript-eslint/no-explicit-any
+G2 api/src/services/ticket-service.test.ts — @typescript-eslint/no-explicit-any
+G2 api/vitest.integration.config.mts — no-empty
+G2 web/src/pages/LoginPage.tsx — @typescript-eslint/no-explicit-any
+G2 web/src/pages/NewTicketPage.tsx — @typescript-eslint/no-explicit-any
+G2 web/src/pages/RegisterPage.tsx — @typescript-eslint/no-explicit-any
+G2 web/src/pages/TicketDetailPage.tsx — @typescript-eslint/no-explicit-any
+G4 api/src/http/routes/attachments.ts — importa api/src/repositories/attachment-repository.ts; importa api/src/repositories/reply-repository.ts; +1
+G4 api/src/http/routes/auth.ts — importa api/src/repositories/user-repository.ts
+G4 api/src/http/routes/health.ts — importa api/src/repositories/prisma.ts
+G4 api/src/http/routes/stats.ts — importa api/src/repositories/prisma.ts
+G4 api/src/http/routes/tickets.ts — importa api/src/repositories/attachment-repository.ts; importa api/src/repositories/reply-repository.ts; +2
+G5 api/src/http/middlewares/auth.ts — process.env (linha 4)
+G5 api/src/http/routes/tickets.ts — process.env (linha 118); process.env (linha 119)
+G5 api/src/integrations/ai-client.ts — process.env (linha 51); process.env (linha 76); +1
+G5 api/src/jobs/triage-worker.ts — process.env (linha 5); process.env (linha 8)
+G5 api/src/main.ts — process.env (linha 3)
+G5 api/src/services/attachment-service.ts — process.env (linha 10)
+G5 web/src/api/client.ts — import.meta.env (linha 1)
+G5 web/src/api/tickets.ts — import.meta.env (linha 79)
+G5 web/src/pages/TicketDetailPage.tsx — import.meta.env (linha 89)
+G6 api/src/services/attachment-service.test.ts — importa api/src/http/errors.ts
+G6 api/src/services/attachment-service.ts — importa api/node_modules/express/index.js; importa api/src/http/errors.ts
+G6 api/src/services/ticket-service.test.ts — importa api/src/http/errors.ts
+G6 api/src/services/ticket-service.ts — importa api/src/http/errors.ts
+G7 api/src/http/routes/tickets.ts — importa api/node_modules/openai/index.d.ts
+G8 web/src/api/tickets.ts — importa api/src/domain/ticket.ts
+G8 web/src/pages/TicketDetailPage.tsx — importa api/src/domain/ticket.ts
+G9 api/src/services/notification-service.ts — ciclo: api/src/services/notification-service.ts -> api/src/services/ticket-service.ts -> api/src/services/notification-service.ts
+G9 api/src/services/ticket-service.ts — ciclo: api/src/services/notification-service.ts -> api/src/services/ticket-service.ts -> api/src/services/notification-service.ts
+G10 api/package.json lodash — dependencies sem uso
+G10 api/src/domain/ticket.ts Role — export sem uso
+G10 api/src/http/routes/tickets.ts toTicketJson — export sem uso
+G10 api/src/integrations/ai-client.ts Classification — export de type sem uso
+G10 api/src/integrations/ai-client.ts suggestReply — export sem uso
+G10 api/src/repositories/attachment-repository.ts NewAttachment — export sem uso
+G10 api/src/repositories/attachment-repository.ts PrismaAttachmentRepository — export sem uso
+G10 api/src/repositories/reply-repository.ts PrismaReplyRepository — export sem uso
+G10 api/src/repositories/ticket-repository.ts PrismaTicketRepository — export sem uso
+G10 api/src/repositories/user-repository.ts PrismaUserRepository — export sem uso
+G10 api/src/services/ticket-service.ts calculateSlaDeadline — export sem uso
+G10 api/src/services/ticket-service.ts PAGE_SIZE — export sem uso
+G10 api/src/utils/legacy-sla.ts — arquivo sem uso
+G10 web/package.json axios — dependencies sem uso
+G10 web/src/api/auth.ts User — export de type sem uso
+G10 web/src/api/client.ts ApiError — export sem uso
+G10 web/src/api/tickets.ts Reply — export de type sem uso
+G10 web/src/api/tickets.ts Ticket — export de type sem uso
+G10 web/src/utils/format.ts formatCurrency — export sem uso
+
+Gates FALHARAM (3.9s).
