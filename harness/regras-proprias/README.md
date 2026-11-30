@@ -37,7 +37,7 @@ A G13 mexe em arquivos que já existem (`AGENTS.md`, `CLAUDE.md`, `README.md`), 
 |---|---|---|
 | `G13-a-comando-e-caminho-inexistentes.patch` | `AGENTS.md` | volta a citar `api/src/controllers/` e `cd api && npm run migrate` (as mentiras do `CLAUDE.md` original) |
 | `G13-b-claude-sem-agents.patch` | `CLAUDE.md` | instruções próprias, sem apontar para o `AGENTS.md` |
-| `G13-c-agents-com-mais-de-60-linhas.patch` | `AGENTS.md` | uma seção "Problemas conhecidos" leva o arquivo a 62 linhas |
+| `G13-c-agents-com-mais-de-60-linhas.patch` | `AGENTS.md` | uma seção "Problemas conhecidos" leva o arquivo a mais de 60 linhas |
 | `G13-d-readme-script-inexistente.patch` | `README.md` | `cd api && npm run test:unit`, script que não existe em `api/package.json` |
 
 Os patches dependem do texto atual desses arquivos. Se o `verificar.sh` disser `NÃO APLICADA`, o arquivo mudou: refaça a alteração à mão e regere o patch com as quatro linhas de cabeçalho seguidas de `git diff -- <arquivo>` (só do arquivo, para não levar outras pendências junto).
@@ -68,5 +68,5 @@ G13: aplique o patch, rode os gates e reverta:
 
 ```bash
 git apply harness/regras-proprias/patches/G13-a-comando-e-caminho-inexistentes.patch && npm run gates; git apply -R harness/regras-proprias/patches/G13-a-comando-e-caminho-inexistentes.patch
-# falha; a lista final traz "G13 AGENTS.md — caminho inexistente: api/src/controllers/ (linha 28); `npm run migrate`: ..."
+# falha; a lista final traz "G13 AGENTS.md — caminho inexistente: api/src/controllers/ (linha …); `npm run migrate`: ..."
 ```
