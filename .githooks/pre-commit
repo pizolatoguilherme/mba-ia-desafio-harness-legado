@@ -70,12 +70,14 @@ PATH=$(dirname "$NODE"):$PATH
 export PATH
 
 # --- Dependências: numa cópia nova (ex.: worktree sem `npm run up`) ----------
+FALTAM=""
 for pasta in . api web; do
-  if [ ! -d "$pasta/node_modules" ]; then
-    echo "pre-commit: $pasta/node_modules não existe; o gates.mjs vai rodar npm ci (só desta vez, pode levar 1-2 min)."
-    echo "  Para subir o ambiente desta cópia de uma vez: npm run up"
-  fi
+  [ -d "$pasta/node_modules" ] || FALTAM="$FALTAM $pasta/node_modules"
 done
+if [ -n "$FALTAM" ]; then
+  echo "pre-commit: faltam$FALTAM; o gates.mjs vai rodar npm ci antes (só desta vez, leva de 30 s a 2 min)."
+  echo "  Para preparar esta cópia (ex.: worktree nova) de uma vez: npm run up"
+fi
 
 # --- Gates -------------------------------------------------------------------
 echo "pre-commit: rodando os gates $GATES_DO_HOOK (tipos, lint e regras de camada)..."
