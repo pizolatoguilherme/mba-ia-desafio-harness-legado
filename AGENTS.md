@@ -37,7 +37,7 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
 - Não mova nem renomeie: `api/src/main.ts`, `api/src/config/`, `api/src/domain/`, `api/src/http/`, `api/src/services/`, `api/src/repositories/`, `api/src/integrations/`, `api/src/jobs/triage-worker.ts`, `web/src/`, `web/src/main.tsx`.
 - Testes unitários ao lado do código (`api/src/**/*.test.ts`): `cd api && npm test`. Integração (base balcao_test, criada pelo up): `cd api && npm run test:integration`.
 
-## Lições (de `docs/incidentes.md`)
+## Lições (de `docs/incidentes.md` e dos commits da correção)
 - Instale dependências com `npm ci` (o up já faz): o `npm install` reescreve metadados do `package-lock.json`.
 - Remover dependência: `npm uninstall <pacote>` na pasta do pacote e conferir com `npm ci`; o npm 11 reescreve flags "peer" no `package-lock.json`: reverta só esse ruído.
 - `req.user`: use `currentUser(req)` de `api/src/http/middlewares/auth.ts`, não `declare global namespace`.
