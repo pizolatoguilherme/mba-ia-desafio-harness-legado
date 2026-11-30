@@ -15,7 +15,7 @@
 //
 // Tolerados: placeholders `<...>` (o texto explica como preencher), globs (só a
 // parte fixa antes do primeiro curinga precisa existir), URLs, pacotes `@escopo/x`
-// e os caminhos que só existem depois da subida ou de usar agentes (GERADOS).
+// e os caminhos que só existem depois da subida (GERADOS).
 //
 // Motivação: o CLAUDE.md original mandava rodar `npm run migrate` (não existe) e
 // citava api/src/controllers/, middlewares/, api/tests/ e web/src/store/ (não
@@ -29,8 +29,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const MAX_LINES = 60
-// Só existem depois do `npm run up` (.balcao/, api/.env) ou de usar worktrees de agente.
-const GERADOS = ['.balcao', 'api/.env', '.claude/worktrees']
+// Só existem depois do `npm run up` (o avaliador sobe antes de conferir os caminhos).
+const GERADOS = ['.balcao', 'api/.env']
 const EXTENSOES = /\.(md|mjs|cjs|js|ts|tsx|mts|json|sh|txt|patch|yml|yaml|prisma|html|css)$/
 const NPM_ALIAS = { test: 'test', start: 'start' }
 

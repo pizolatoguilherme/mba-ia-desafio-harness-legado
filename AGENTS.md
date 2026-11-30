@@ -41,7 +41,7 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
 - Instale dependências com `npm ci` (o up já faz): o `npm install` reescreve metadados do `package-lock.json`.
 - Remover dependência: `npm uninstall <pacote>` na pasta do pacote e conferir com `npm ci`; o npm 11 reescreve flags "peer" no `package-lock.json`: reverta só esse ruído.
 - `req.user`: use `currentUser(req)` de `api/src/http/middlewares/auth.ts`, não `declare global namespace`.
-- Worktrees de agente em `.claude/worktrees/` estão no `.gitignore`; cada worktree roda o próprio `npm run up`.
+- Worktrees de agente (as que o Claude Code cria dentro do repositório) estão no `.gitignore`, para o kit não recusar rodar; cada worktree roda o próprio `npm run up`.
 - Abra uma sessão nova depois de mudar este arquivo: a sessão aberta lê a versão antiga.
 
 ## Onde está o detalhe
