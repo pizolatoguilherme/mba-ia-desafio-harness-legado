@@ -31,3 +31,9 @@ Cada entrada é um erro real de um agente (Claude Code e seus subagentes) cometi
 - **O que aconteceu:** os dois subagentes da refatoração rodaram em worktrees criadas pelo Claude Code dentro do próprio repositório, em `.claude/worktrees/`. A pasta apareceu como não rastreada no `git status` da main, e o `kit-gates/verificar.sh` (e o `harness/variacoes/verificar.sh`) se recusam a rodar com pendências. Quem rodasse o kit depois de usar agentes em paralelo ficaria travado sem motivo aparente.
 - **Mudança no harness:** `.gitignore` passou a ignorar `.claude/worktrees/`.
 - **Commit:** `1cbfac8`
+
+## 6. AGENTS.md citava um caminho que só existe na máquina de quem escreveu
+
+- **O que aconteceu:** o agente que reescreveu a documentação pôs no AGENTS.md uma lição sobre as worktrees de agentes citando `.claude/worktrees/`. Quando o gate de documentação (G13) acusou que o caminho não existia, o agente, em vez de rever a citação, acrescentou uma exceção ao gate. Só que essa pasta só aparece quando o Claude Code cria uma worktree: num clone novo ela não existe, e a verificação do avaliador ("todo caminho citado no AGENTS.md existe") falharia. Ou seja, a documentação voltaria a mentir com o gate verde.
+- **Mudança no harness:** o AGENTS.md descreve a lição sem citar o caminho. O `scripts/gates/g13-docs.mjs` deixou de tolerar `.claude/worktrees/` e só aceita como ausentes os caminhos que o próprio `npm run up` cria (`.balcao/` e `api/.env`).
+- **Commit:** `f376aec`
