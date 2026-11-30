@@ -1,4 +1,4 @@
-// Regras de dependência G4, G6, G7, G8 e G9 (dependency-cruiser).
+// Regras de dependência G4, G6, G7, G8, G9 e G12 (regra própria) (dependency-cruiser).
 // Rodado por scripts/gates.mjs: `depcruise api web --config .dependency-cruiser.cjs --output-type json`.
 // O nome de cada regra começa com o ID da invariante (G4-..., G6-...): é assim que o
 // gates.mjs liga a violação ao ID na lista final.
@@ -67,6 +67,24 @@ module.exports = {
       severity: 'error',
       from: { path: '^web/' },
       to: { path: '^api/' },
+    },
+    {
+      // Regra própria (motivação e exemplos em harness/regras-proprias/): o worker
+      // criava o próprio PrismaClient lendo process.env e services/rotas falavam
+      // com o banco por fora da camada; com o ORM vazando, cada processo/cópia
+      // podia apontar para um banco diferente sem passar pela config.
+      name: 'G12-prisma-so-em-repositories',
+      comment: 'G12: nada em api/src/ fora de api/src/repositories/ importa @prisma/client (nem subpaths nem .prisma/client, inclusive import só de tipo, require e import()).',
+      severity: 'error',
+      from: { path: '^api/src/', pathNot: '^api/src/repositories/' },
+      to: { path: pkg('@prisma/client|\\.prisma/client') },
+    },
+    {
+      name: 'G12-cliente-prisma-so-em-repositories',
+      comment: 'G12: a instância do PrismaClient (api/src/repositories/prisma.ts) só é importada dentro de api/src/repositories/.',
+      severity: 'error',
+      from: { path: '^api/src/', pathNot: '^api/src/repositories/' },
+      to: { path: '^api/src/repositories/prisma([.](ts|mts|cts|tsx|js|mjs|cjs|jsx))?$' },
     },
     {
       name: 'G9-sem-ciclo-api',

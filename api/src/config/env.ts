@@ -12,10 +12,14 @@ const schema = z.object({
 
 const parsed = schema.parse(process.env)
 
+const port = process.env.PORT || 4000
+
 export const env = {
   nodeEnv: parsed.NODE_ENV,
   corsOrigin: parsed.CORS_ORIGIN,
-  port: process.env.PORT || 4000,
+  port,
+  // Só para o log de subida: endereço fixo fica em config/ (G11).
+  localUrl: `http://localhost:${port}`,
   jwtSecret: process.env.JWT_SECRET || 'dev-secret',
   uploadDir: process.env.UPLOAD_DIR || '/tmp/balcao/uploads',
   triageIntervalMs: Number(process.env.TRIAGE_INTERVAL_MS || 2000),

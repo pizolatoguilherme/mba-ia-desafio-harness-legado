@@ -1,3 +1,5 @@
+import os from 'node:os'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { AppError } from '../domain/errors'
 import { CurrentUser, Ticket } from '../domain/ticket'
@@ -25,7 +27,7 @@ const ticket = { id: 't1', customerId: 'c1' }
 const customer: CurrentUser = { id: 'c1', role: 'customer' }
 
 describe('AttachmentService', () => {
-  const service = new AttachmentService(fakeAttachments, fakeTicketService(ticket), '/tmp/balcao-teste/uploads')
+  const service = new AttachmentService(fakeAttachments, fakeTicketService(ticket), path.join(os.tmpdir(), 'balcao-teste', 'uploads'))
 
   it('exige arquivo', async () => {
     await expect(service.upload(customer, 't1', undefined)).rejects.toMatchObject({ status: 422 })

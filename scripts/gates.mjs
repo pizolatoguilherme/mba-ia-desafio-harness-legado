@@ -11,9 +11,13 @@
 //   G1  tsc --noEmit (typescript de api/ e de web/, com os tsconfig deles)
 //   G2  eslint (eslint.config.mjs)
 //   G3  vitest de api/ (api/src/**/*.test.ts)
-//   G4 G6 G7 G8 G9  dependency-cruiser (.dependency-cruiser.cjs)
+//   G4 G6 G7 G8 G9 G12  dependency-cruiser (.dependency-cruiser.cjs)
 //   G5  scripts/gates/g5-env.mjs (API do compilador TypeScript)
 //   G10 knip (knip.json) + scripts/gates/g10-tipos.mjs (export de tipo sem uso)
+// Regras próprias (motivação e exemplos em harness/regras-proprias/):
+//   G11 scripts/gates/g11-enderecos.mjs: sem endereço fixo (localhost, /tmp,
+//       URL com porta, porta 3000/4000/5173/5432) fora de api/src/config e web/src/config
+//   G12 dependency-cruiser: @prisma/client só em api/src/repositories/
 import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -25,7 +29,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const API = path.join(ROOT, 'api')
 const WEB = path.join(ROOT, 'web')
 const requireRoot = createRequire(path.join(ROOT, 'package.json'))
-const ALL_RULES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10']
+const ALL_RULES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12']
 const SRC_EXTS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']
 const TS_EXTS = ['.ts', '.tsx', '.mts', '.cts']
 const TIMEOUT_MS = 180_000
@@ -431,7 +435,7 @@ const CHECKS = [
   { name: 'tsc (web)', tool: 'tsc', rules: ['G1'], fn: () => checkTsc('web', WEB) },
   { name: 'eslint', tool: 'eslint', rules: ['G2'], fn: checkEslint },
   { name: 'vitest (api)', tool: 'vitest', rules: ['G3'], fn: checkVitest },
-  { name: 'dependency-cruiser', tool: 'dependency-cruiser', rules: ['G4', 'G6', 'G7', 'G8', 'G9'], fn: checkDepcruise },
+  { name: 'dependency-cruiser', tool: 'dependency-cruiser', rules: ['G4', 'G6', 'G7', 'G8', 'G9', 'G12'], fn: checkDepcruise },
   {
     name: 'g5-env',
     tool: 'g5-env',
@@ -451,6 +455,16 @@ const CHECKS = [
       checkScript('g10-tipos.mjs', (v, r) => {
         r.violations.push({ rule: 'G10', file: v.file, key: v.name, detail: `${v.name} — export de ${v.kind} sem uso` })
         r.details.push(`${v.file}:${v.line} ${v.kind} ${v.name} exportado e nunca importado`)
+      }),
+  },
+  {
+    name: 'g11-enderecos',
+    tool: 'g11-enderecos',
+    rules: ['G11'],
+    fn: () =>
+      checkScript('g11-enderecos.mjs', (v, r) => {
+        r.violations.push({ rule: 'G11', file: v.file, detail: `${v.detail} (linha ${v.line})` })
+        r.details.push(`${v.file}:${v.line} ${v.detail}`)
       }),
   },
 ]
@@ -481,7 +495,7 @@ async function main() {
   for (const o of outcomes) {
     const status = o.errors.length ? 'ERRO' : o.violations.length ? 'falhou' : 'ok'
     const count = o.errors.length ? `${o.errors.length} erro(s) de execução` : `${o.violations.length} violação(ões)`
-    console.log(`  [${status.padEnd(6)}] ${o.check.rules.join(' ').padEnd(16)} ${o.check.name.padEnd(20)} ${count}  (${(o.ms / 1000).toFixed(1)}s)`)
+    console.log(`  [${status.padEnd(6)}] ${o.check.rules.join(' ').padEnd(20)} ${o.check.name.padEnd(20)} ${count}  (${(o.ms / 1000).toFixed(1)}s)`)
   }
   for (const o of outcomes) {
     if (!o.errors.length && !o.details.length) continue
