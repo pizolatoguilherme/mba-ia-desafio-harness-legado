@@ -56,7 +56,7 @@ Sai 0 só sem violações. Crash ou config inválida de uma ferramenta também r
 
 **Import só de tipo (G6, G8, G12).** O dependency-cruiser roda com `tsPreCompilationDeps: true` e `parser: 'tsc'`: vê `import type`, `import { type X }`, `export type ... from`, `require`, `import()` dinâmico, `import x = require()` e tipos `import('pkg').T`. Sem essa opção, imports só de tipo somem da análise sem aviso. Import relativo que não resolve (alvo inexistente) é reavaliado pelo `gates.mjs` com o caminho normalizado contra as mesmas regras.
 
-**Guardas de cobertura.** Uma opção errada pode desligar uma regra sem aviso; por isso o `gates.mjs` reprova quando: algum `.ts/.tsx` de `src` fica fora do programa do `tsc` (`--listFiles`); o ESLint não analisou algum arquivo de `api/src` ou `web/src`; algum `api/src/**/*.test.ts` não rodou no Vitest; o dependency-cruiser não viu algum arquivo de `src`; o `knip.json` tem chave `ignore*` ou um `project` que não cobre `src/**`. Supressões não funcionam: `noInlineConfig` ignora `eslint-disable` (e o aviso reprova) e `ban-ts-comment` proíbe `@ts-ignore`, `@ts-expect-error` e `@ts-nocheck`.
+**Guardas de cobertura.** Uma opção errada pode desligar uma regra sem aviso; por isso o `gates.mjs` reprova quando: algum `.ts/.tsx` de `src` fica fora do programa do `tsc` (`--listFiles`); o ESLint não analisou algum arquivo de `api/src` ou `web/src`; algum `api/src/**/*.test.ts` não rodou no Vitest (e, se o Vitest falha sem arquivo falho no relatório, como num erro não tratado que escapa do teste, roda cada arquivo sozinho para acusar o culpado); o dependency-cruiser não viu algum arquivo de `src`; o `knip.json` tem chave `ignore*` ou um `project` que não cobre `src/**`. Supressões não funcionam: `noInlineConfig` ignora `eslint-disable` (e o aviso reprova) e `ban-ts-comment` proíbe `@ts-ignore`, `@ts-expect-error` e `@ts-nocheck`.
 
 **G13 (documentação).** `AGENTS.md` com no máximo 60 linhas; todo caminho entre crases ou em link no `AGENTS.md` existe (placeholders `<...>` e globs tolerados; `.balcao/` e `api/.env` só existem depois do `npm run up`); links do `README.md` e do `CLAUDE.md` existem; todo `npm run <script>`, `npm test` e `npm start` do `AGENTS.md` e do `README.md` existe no `package.json` da pasta onde roda. A pasta é a raiz, salvo um `cd <pasta>` antes na mesma linha ou no mesmo bloco de código: escreva `cd api && npm run seed`, não "dentro de api/, `npm run seed`".
 
@@ -66,7 +66,7 @@ Com `git status` limpo e dependências instaladas:
 
 ```bash
 bash kit-gates/verificar.sh . "npm run gates"                   # kit oficial: 19 violações de G1-G10
-bash harness/variacoes/verificar.sh . "npm run gates"           # 57 variações nossas de G1-G10
+bash harness/variacoes/verificar.sh . "npm run gates"           # 58 variações nossas de G1-G10
 bash harness/regras-proprias/verificar.sh . "npm run gates"     # exemplos de G11, G12 e G13
 bash kit-gates/verificar.sh . "npm run gates" G4                # só uma regra
 ```

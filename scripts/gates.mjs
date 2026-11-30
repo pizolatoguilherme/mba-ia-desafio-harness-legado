@@ -300,6 +300,19 @@ async function checkVitest() {
       }
     }
     if (res.code !== 0 && result.violations.length === 0) {
+      // Falhou sem arquivo falho no relatório (ex.: erro não tratado que escapa
+      // do teste, num setTimeout): roda cada arquivo sozinho para achar o culpado.
+      const isolated = await Promise.all(
+        [...ran].sort().map(async (f) => ({ f, r: await run(process.execPath, [vitest, 'run', toPosix(path.relative(API, path.join(ROOT, f)))], { cwd: API }) })),
+      )
+      for (const { f, r } of isolated) {
+        if (r.code === 0) continue
+        result.violations.push({ rule: 'G3', file: f, detail: 'erro não tratado' })
+        const msg = (r.stdout + '\n' + r.stderr).split(/\r?\n/).find((l) => /^\s*\w*Error: /.test(l)) ?? ''
+        result.details.push(`${f}: vitest falha ao rodar este arquivo sozinho (erro fora de um teste) ${msg.trim()}`.trim())
+      }
+    }
+    if (res.code !== 0 && result.violations.length === 0) {
       result.errors.push(`vitest saiu com código ${res.code}: ${tail(res.stderr || res.stdout)}`)
     }
   } finally {

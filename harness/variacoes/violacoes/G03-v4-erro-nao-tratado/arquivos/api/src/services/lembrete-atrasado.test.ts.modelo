@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest'
+
+// O teste passa, mas o erro escapa dele (callback agendado): o vitest sai com
+// código 1 e o relatório JSON marca todos os arquivos como aprovados.
+describe('lembrete', () => {
+  it('agenda o lembrete', () => {
+    setTimeout(() => {
+      throw new Error('lembrete sem destinatário')
+    }, 0)
+    expect(true).toBe(true)
+  })
+})

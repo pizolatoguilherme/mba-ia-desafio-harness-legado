@@ -129,7 +129,7 @@ Com o `git status` limpo e as dependências instaladas (depois de um `npm run up
 
 ```bash
 bash kit-gates/verificar.sh . "npm run gates"                 # kit oficial: 19 violações de G1 a G10
-bash harness/variacoes/verificar.sh . "npm run gates"         # 57 variações nossas de G1 a G10
+bash harness/variacoes/verificar.sh . "npm run gates"         # 58 variações nossas de G1 a G10
 bash kit-gates/verificar.sh . "npm run gates" G4              # só as de uma regra
 ```
 
