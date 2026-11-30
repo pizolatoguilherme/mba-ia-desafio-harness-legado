@@ -1,0 +1,7 @@
+import path from 'node:path'
+
+const dir = '/tmp/balcao/exportacoes'
+
+export function caminhoDaExportacao(nome: string): string {
+  return path.join(dir, nome)
+}

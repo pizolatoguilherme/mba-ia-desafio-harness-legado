@@ -1,0 +1,5 @@
+import type { Ticket } from '@prisma/client'
+
+export function resumir(chamado: Ticket): string {
+  return `${chamado.id}: ${chamado.title}`
+}

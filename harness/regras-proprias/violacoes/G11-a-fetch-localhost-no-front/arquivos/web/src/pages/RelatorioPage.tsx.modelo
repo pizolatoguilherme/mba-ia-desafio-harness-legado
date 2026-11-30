@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react'
+
+export function RelatorioPage() {
+  const [total, setTotal] = useState(0)
+  useEffect(() => {
+    fetch('http://localhost:4000/api/stats')
+      .then((r) => r.json())
+      .then((d: { total: number }) => setTotal(d.total))
+  }, [])
+  return <p>{total}</p>
+}

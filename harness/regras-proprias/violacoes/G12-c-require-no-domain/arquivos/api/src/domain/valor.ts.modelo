@@ -1,0 +1,5 @@
+const { Prisma } = require('@prisma/client')
+
+export function valorDecimal(texto: string): unknown {
+  return new Prisma.Decimal(texto)
+}

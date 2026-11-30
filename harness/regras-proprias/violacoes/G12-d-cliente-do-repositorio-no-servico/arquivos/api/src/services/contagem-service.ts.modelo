@@ -1,0 +1,5 @@
+import { prisma } from '../repositories/prisma'
+
+export async function contarChamados(): Promise<number> {
+  return prisma.ticket.count()
+}
