@@ -6,7 +6,7 @@
 
 ## Pré-requisitos
 
-- Node 24 (`. ~/.nvm/nvm.sh`). O script não tem dependências.
+- Node.js ≥ 22. O script não tem dependências.
 - API, worker de triagem e seed no ar, com a IA em modo fake (`AI_MODE=fake`).
 - `JWT_SECRET` no ambiente igual ao da API. Sem ele, o script usa `dev-secret`, o mesmo do `.env.example`. O segredo serve para forjar um token expirado e um de usuário inexistente.
 - Não rode o script ao mesmo tempo que a suíte `blackbox/`, porque o delta de stats conta chamados do banco inteiro.
@@ -14,7 +14,7 @@
 ## Rodar
 
 ```bash
-node harness/contrato/snapshot.mjs http://localhost:4000 /tmp/depois.json
+node harness/contrato/snapshot.mjs <API impressa pelo npm run up> depois.json
 ```
 
 Cada execução cria usuários e chamados novos, com um prefixo único por execução, e por isso não depende do estado do banco. Uma execução leva cerca de 20 s, porque espera o worker terminar a triagem. Ela também envia um anexo de 5 MB.
@@ -22,7 +22,7 @@ Cada execução cria usuários e chamados novos, com um prefixo único por execu
 ## Comparar
 
 ```bash
-node harness/contrato/snapshot.mjs --compare harness/contrato/baseline.json /tmp/depois.json
+node harness/contrato/snapshot.mjs --compare harness/contrato/baseline.json depois.json
 ```
 
 Códigos de saída: 0 quando os snapshots são idênticos, 1 quando há diferença (cada caso divergente é listado com o caminho do campo, o valor antigo e o novo) e 2 em caso de erro de uso ou de leitura.

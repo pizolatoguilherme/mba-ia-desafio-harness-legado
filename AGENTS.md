@@ -5,11 +5,12 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
 ## Ambiente (por cópia: clone ou worktree)
 - Subir: `npm run up` (raiz). Instala com `npm ci`, gera `api/.env`, sobe o Postgres da cópia, migra, roda a seed, inicia API, worker e front e ativa o hook. Imprime API, front, banco, anexos e logs. Rodar de novo sem derrubar é seguro.
 - Cada cópia escolhe portas livres a partir de 4000 (API), 5173 (front) e 5432 (banco) e guarda estado, anexos e logs em `.balcao/` (criada pelo up). Use o endereço que o up imprimiu; nunca mate processo de outra cópia.
-- Derrubar: `npm run down` (só esta cópia); com o banco junto: `npm run down -- --volumes`.
+- Derrubar: `npm run down` (só esta cópia); com o banco junto (worktree descartável): `npm run down -- --volumes`.
 - IA em modo fake por padrão (`AI_MODE=fake`, sem chave). `api/.env` é gerado pelo up: não edite endereços nele.
 
 ## Contas da seed
 - admin `admin@balcao.dev` / `Admin@123` · atendente `agente@balcao.dev` / `Agente@123` · cliente `cliente@balcao.dev` / `Cliente@123`
+- Login: POST /api/auth/login com JSON { email, password } → { token, user }; mande `Authorization: Bearer <token>`.
 
 ## Gates
 - `npm run gates`: roda todas as regras sem parar na primeira e termina com uma linha `G<n> <arquivo> — motivo` por violação. Só algumas: `npm run gates -- --only G1,G2` (IDs de G1 a G13).
@@ -33,7 +34,7 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
 - Mudou um comando ou caminho? Atualize este arquivo e o `README.md` (o G13 cobra). Mudou `AGENTS.md`, `CLAUDE.md` ou `README.md` e o verificador das regras próprias diz `NÃO APLICADA`? Regere o patch G13 (`harness/regras-proprias/README.md`).
 
 ## Restrições do desafio
-- A API HTTP não muda (rotas, corpos, status, códigos de erro). Prova: `cd blackbox && npm ci && API_URL=<API impressa pelo up> npm test` e o snapshot de `harness/contrato/README.md`.
+- A API HTTP não muda (rotas, corpos, status, códigos de erro) e não entra feature nova (rota nova também não). Prova: `cd blackbox && npm ci && API_URL=<API impressa pelo up> npm test` e o snapshot: `node harness/contrato/snapshot.mjs <API> <saida.json>` + `node harness/contrato/snapshot.mjs --compare harness/contrato/baseline.json <saida.json>` (`<API>` = endereço impresso pelo up; `<saida.json>` = arquivo novo, fora do repo; tem de dar idêntico; detalhes em `harness/contrato/README.md`).
 - Não mova nem renomeie: `api/src/main.ts`, `api/src/config/`, `api/src/domain/`, `api/src/http/`, `api/src/services/`, `api/src/repositories/`, `api/src/integrations/`, `api/src/jobs/triage-worker.ts`, `web/src/`, `web/src/main.tsx`.
 - Testes unitários ao lado do código (`api/src/**/*.test.ts`): `cd api && npm test`. Integração (base balcao_test, criada pelo up): `cd api && npm run test:integration`.
 
