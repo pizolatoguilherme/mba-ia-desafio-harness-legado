@@ -4,11 +4,11 @@ cita=AGENTS.md
 # Aplicar: git apply harness/regras-proprias/patches/G13-c-agents-com-mais-de-60-linhas.patch && npm run gates; git apply -R harness/regras-proprias/patches/G13-c-agents-com-mais-de-60-linhas.patch
 
 diff --git a/AGENTS.md b/AGENTS.md
-index a9e80fc..2d16e46 100644
+index 6b733af..628ae57 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -44,6 +44,17 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
- - Worktrees de agente em `.claude/worktrees/` estão no `.gitignore`; cada worktree roda o próprio `npm run up`.
+ - Worktrees de agente (as que o Claude Code cria dentro do repositório) estão no `.gitignore`, para o kit não recusar rodar; cada worktree roda o próprio `npm run up`.
  - Abra uma sessão nova depois de mudar este arquivo: a sessão aberta lê a versão antiga.
  
 +## Problemas conhecidos
