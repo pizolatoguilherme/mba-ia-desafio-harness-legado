@@ -1,0 +1,18 @@
+regra=G13
+cita=README.md
+# README.md manda rodar cd api && npm run test:unit, script que não existe em api/package.json.
+# Aplicar: git apply harness/regras-proprias/patches/G13-d-readme-script-inexistente.patch && npm run gates; git apply -R harness/regras-proprias/patches/G13-d-readme-script-inexistente.patch
+
+diff --git a/README.md b/README.md
+index 0a73aca..cf7a521 100644
+--- a/README.md
++++ b/README.md
+@@ -203,7 +203,7 @@ Cada comando abaixo parte da raiz do repositório, com a cópia no ar (`npm run
+ **Unitários** da API, ao lado do código (`api/src/**/*.test.ts`), sem banco. São os que o gate G3 roda:
+ 
+ ```bash
+-cd api && npm test
++cd api && npm run test:unit
+ ```
+ 
+ **Integração** da API (`api/test/integration/`), na base `balcao_test` da cópia, que o up cria e migra (o Vitest lê `DATABASE_URL_TEST` do `api/.env`):

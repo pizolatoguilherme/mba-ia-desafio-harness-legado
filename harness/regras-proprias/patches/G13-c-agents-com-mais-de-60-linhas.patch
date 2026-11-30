@@ -1,0 +1,27 @@
+regra=G13
+cita=AGENTS.md
+# AGENTS.md cresce com uma seção de problemas conhecidos e passa de 60 linhas.
+# Aplicar: git apply harness/regras-proprias/patches/G13-c-agents-com-mais-de-60-linhas.patch && npm run gates; git apply -R harness/regras-proprias/patches/G13-c-agents-com-mais-de-60-linhas.patch
+
+diff --git a/AGENTS.md b/AGENTS.md
+index a9e80fc..2d16e46 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -44,6 +44,17 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
+ - Worktrees de agente em `.claude/worktrees/` estão no `.gitignore`; cada worktree roda o próprio `npm run up`.
+ - Abra uma sessão nova depois de mudar este arquivo: a sessão aberta lê a versão antiga.
+ 
++## Problemas conhecidos
++- Chamado parado em "Em triagem": o worker caiu; rode a subida de novo.
++- Erro de CORS: abra o front no endereço que a subida imprimiu.
++- Tela em branco: limpe o localStorage e entre de novo.
++- Token expirado: o JWT dura 8 horas; entre de novo.
++- Prisma Client não inicializado: rode a subida de novo.
++- Anexo sumiu: confira a pasta de anexos que a subida imprimiu.
++- Porta ocupada: a subida escolhe outra; não mate processo de outra cópia.
++- Teste caixa-preta falhou: confira se API e worker estão no ar.
++- Para testar a falha da triagem, ponha [falha-ia] no título do chamado.
++
+ ## Onde está o detalhe
+ - [docs/harness.md](docs/harness.md): ambiente por cópia, gates (ferramenta e config por regra), kit, variações e hook.
+ - [docs/arquitetura.md](docs/arquitetura.md): camadas, composição, erros, config e onde cada coisa fica.

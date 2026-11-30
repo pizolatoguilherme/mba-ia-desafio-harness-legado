@@ -18,6 +18,9 @@
 //   G11 scripts/gates/g11-enderecos.mjs: sem endereço fixo (localhost, /tmp,
 //       URL com porta, porta 3000/4000/5173/5432) fora de api/src/config e web/src/config
 //   G12 dependency-cruiser: @prisma/client só em api/src/repositories/
+//   G13 scripts/gates/g13-docs.mjs: a documentação para agentes não mente
+//       (AGENTS.md <= 60 linhas, caminhos e `npm run` citados existem,
+//       CLAUDE.md aponta para o AGENTS.md)
 import { spawn, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -29,7 +32,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const API = path.join(ROOT, 'api')
 const WEB = path.join(ROOT, 'web')
 const requireRoot = createRequire(path.join(ROOT, 'package.json'))
-const ALL_RULES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12']
+const ALL_RULES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'G11', 'G12', 'G13']
 const SRC_EXTS = ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']
 const TS_EXTS = ['.ts', '.tsx', '.mts', '.cts']
 const TIMEOUT_MS = 180_000
@@ -464,6 +467,16 @@ const CHECKS = [
     fn: () =>
       checkScript('g11-enderecos.mjs', (v, r) => {
         r.violations.push({ rule: 'G11', file: v.file, detail: `${v.detail} (linha ${v.line})` })
+        r.details.push(`${v.file}:${v.line} ${v.detail}`)
+      }),
+  },
+  {
+    name: 'g13-docs',
+    tool: 'g13-docs',
+    rules: ['G13'],
+    fn: () =>
+      checkScript('g13-docs.mjs', (v, r) => {
+        r.violations.push({ rule: 'G13', file: v.file, detail: `${v.detail} (linha ${v.line})` })
         r.details.push(`${v.file}:${v.line} ${v.detail}`)
       }),
   },

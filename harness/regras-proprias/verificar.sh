@@ -2,11 +2,15 @@
 # Uso: bash verificar.sh <pasta-do-repo> "<comando de gates>" [regra]
 #
 # Cópia de kit-gates/verificar.sh (mesma lógica, via harness/variacoes/verificar.sh),
-# lendo as violações de harness/regras-proprias/violacoes/: exemplos das regras
-# próprias G11 e G12 (motivação no README.md desta pasta).
+# lendo as violações de harness/regras-proprias/violacoes/ (formato do kit: G11 e
+# G12) e os patches de harness/regras-proprias/patches/*.patch (G13, que mexe em
+# arquivos que já existem: AGENTS.md, CLAUDE.md, README.md). Motivação no README.md
+# desta pasta.
 # Diferenças em relação ao kit: `dependencia=<pasta> <pacote> <versão> dev` grava em
-# devDependencies (sem o 4º campo, em dependencies, como no kit), e o aviso
-# "cita N regras" conta também G11 e G12.
+# devDependencies (sem o 4º campo, em dependencies, como no kit); o aviso
+# "cita N regras" conta também G11 a G13; um patch traz `regra=` e `cita=` nas
+# linhas antes do primeiro `diff --git` (o git apply ignora esse cabeçalho), é
+# aplicado com `git apply` e desfeito com `git apply -R`.
 set -u
 
 AQUI=$(cd "$(dirname "$0")" && pwd)
@@ -42,6 +46,7 @@ RESULTADOS="$LOGS/resultados.txt"
 ARQ_CRIADOS=""
 PASTAS_CRIADAS=""
 PKGS_ALTERADOS=""
+PATCH_APLICADO=""
 
 desfazer() {
   local p
@@ -66,9 +71,13 @@ EOT
 $PKGS_ALTERADOS
 EOT
   fi
+  if [ -n "$PATCH_APLICADO" ]; then
+    git -C "$REPO" apply -R "$PATCH_APLICADO" 2>/dev/null
+  fi
   ARQ_CRIADOS=""
   PASTAS_CRIADAS=""
   PKGS_ALTERADOS=""
+  PATCH_APLICADO=""
 }
 
 INTERROMPIDO=0
@@ -94,6 +103,13 @@ for v in "$AQUI"/violacoes/*/; do
   [ -f "${v}manifesto" ] || continue
   v=${v%/}
   if [ -n "$REGRA" ] && [ "$(campo regra "$v/manifesto")" != "$REGRA" ]; then
+    continue
+  fi
+  echo "$v" >> "$LISTA"
+done
+for v in "$AQUI"/patches/*.patch; do
+  [ -f "$v" ] || continue
+  if [ -n "$REGRA" ] && [ "$(campo regra "$v")" != "$REGRA" ]; then
     continue
   fi
   echo "$v" >> "$LISTA"
@@ -163,7 +179,7 @@ classificar() {
   fi
 
   if [ "$viu_termo" -eq 1 ]; then
-    n=$(tr -c 'A-Za-z0-9_' '\n' < "$linhas" | grep -xE 'G(1[0-2]|[1-9])' | sort -u | wc -l | tr -d ' ')
+    n=$(tr -c 'A-Za-z0-9_' '\n' < "$linhas" | grep -xE 'G(1[0-3]|[1-9])' | sort -u | wc -l | tr -d ' ')
     if [ "$n" -gt 4 ]; then
       EXTRA=" (conferir: cita $n regras)"
     fi
@@ -175,10 +191,16 @@ IDX=0
 SUJOU=0
 while IFS= read -r VDIR; do
   IDX=$((IDX + 1))
-  NOME=$(basename "$VDIR")
-  ID=$(campo regra "$VDIR/manifesto")
-  TERMOS=$(campo cita "$VDIR/manifesto")
-  DEP=$(campo dependencia "$VDIR/manifesto")
+  NOME=$(basename "$VDIR" .patch)
+  PATCH=""
+  MANIFESTO="$VDIR/manifesto"
+  if [ -f "$VDIR" ]; then
+    PATCH=$VDIR
+    MANIFESTO=$VDIR
+  fi
+  ID=$(campo regra "$MANIFESTO")
+  TERMOS=$(campo cita "$MANIFESTO")
+  DEP=$(campo dependencia "$MANIFESTO")
   PROG="[$IDX/$TOTAL] $NOME"
 
   ARQUIVOS="$LOGS/arquivos.tmp"
@@ -233,6 +255,15 @@ while IFS= read -r VDIR; do
     (cd "$REPO/$1" && npm pkg set "$SECAO.$2=$3" < /dev/null > "$LOGS/$NOME.npm.log" 2>&1)
   fi
 
+  if [ -n "$PATCH" ]; then
+    if ! git -C "$REPO" apply "$PATCH" > "$LOGS/$NOME.apply.log" 2>&1; then
+      echo "$PROG ... NÃO APLICADA (git apply falhou: o arquivo mudou? regere o patch; veja $LOGS/$NOME.apply.log)"
+      echo "NÃO APLICADA|$NOME|" >> "$RESULTADOS"
+      continue
+    fi
+    PATCH_APLICADO=$PATCH
+  fi
+
   INICIO=$SECONDS
   bash -c "$GATES" < /dev/null > "$LOGS/$NOME.log" 2>&1
   RC=$?
@@ -254,7 +285,7 @@ done < "$LISTA"
 
 echo
 echo "Resumo:"
-for R in "barrada" "fora do formato" "sem o ID" "sem o arquivo" "NÃO BARRADA" "PULADA"; do
+for R in "barrada" "fora do formato" "sem o ID" "sem o arquivo" "NÃO BARRADA" "NÃO APLICADA" "PULADA"; do
   N=$(grep -c "^$R|" "$RESULTADOS")
   [ "$N" -gt 0 ] && echo "  $R: $N"
 done

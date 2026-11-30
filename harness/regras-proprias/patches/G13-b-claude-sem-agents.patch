@@ -1,0 +1,17 @@
+regra=G13
+cita=CLAUDE.md
+# CLAUDE.md volta a ter instruções próprias e deixa de apontar para o AGENTS.md.
+# Aplicar: git apply harness/regras-proprias/patches/G13-b-claude-sem-agents.patch && npm run gates; git apply -R harness/regras-proprias/patches/G13-b-claude-sem-agents.patch
+
+diff --git a/CLAUDE.md b/CLAUDE.md
+index a9edb08..075ac09 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -1,3 +1,5 @@
+-As instruções para agentes deste repositório ficam no AGENTS.md (fonte única; não duplique nada aqui):
++# CLAUDE.md
+ 
+-@AGENTS.md
++Instruções para o Claude Code. Leia o README antes de mexer em qualquer arquivo.
++
++- Sempre rode `npm install` antes de qualquer comando.

@@ -1,0 +1,18 @@
+regra=G13
+cita=AGENTS.md
+# AGENTS.md volta a citar a pasta api/src/controllers/ e o script migrate, que não existem.
+# Aplicar: git apply harness/regras-proprias/patches/G13-a-comando-e-caminho-inexistentes.patch && npm run gates; git apply -R harness/regras-proprias/patches/G13-a-comando-e-caminho-inexistentes.patch
+
+diff --git a/AGENTS.md b/AGENTS.md
+index a9e80fc..e1c4eb1 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -25,7 +25,7 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
+ - G11: sem endereço fixo (localhost, 127.x, /tmp, URL com porta, porta 3000/4000/5173/5432) fora de `api/src/config/` e `web/src/config/`.
+ - G12: `@prisma/client` e `api/src/repositories/prisma.ts` só dentro de `api/src/repositories/`.
+ - G13: este arquivo ≤ 60 linhas; todo caminho e `npm run` citado aqui ou no `README.md` existe; `CLAUDE.md` aponta para cá.
+-- Services são montados em `api/src/composition.ts` (única ligação repositories → services).
++- Rota nova vai em `api/src/controllers/`, um arquivo por recurso; depois de mudar o schema, `cd api && npm run migrate`.
+ 
+ ## Quando um gate falha
+ - Corrija o código. Proibido: `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `any`, excluir arquivo em `eslint.config.mjs`, `.dependency-cruiser.cjs`, `knip.json` ou tsconfig. Os gates conferem a cobertura e reprovam config que esconde arquivo.

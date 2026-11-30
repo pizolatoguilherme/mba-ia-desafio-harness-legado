@@ -18,6 +18,8 @@
 #   G9   nenhum import circular em api/src/ nem em web/src/
 #   G11  sem endereço fixo (localhost, /tmp, URL com porta...) fora de config/
 #   G12  @prisma/client só em api/src/repositories/
+#   G13  documentação não mente: AGENTS.md <= 60 linhas, caminhos e `npm run`
+#        citados existem, CLAUDE.md aponta para o AGENTS.md
 #
 # Ficam fora do hook, para não travar commit de trabalho em andamento, e
 # continuam no `npm run gates` completo: G3 (testes unitários) e G10 (arquivo,
@@ -25,7 +27,7 @@
 #
 # Os gates olham os arquivos da pasta (a árvore de trabalho), não só o que foi
 # adicionado com `git add`.
-GATES_DO_HOOK="G1,G2,G4,G5,G6,G7,G8,G9,G11,G12"
+GATES_DO_HOOK="G1,G2,G4,G5,G6,G7,G8,G9,G11,G12,G13"
 
 RAIZ=$(git rev-parse --show-toplevel) || exit 1
 cd "$RAIZ" || exit 1
@@ -80,7 +82,7 @@ if [ -n "$FALTAM" ]; then
 fi
 
 # --- Gates -------------------------------------------------------------------
-echo "pre-commit: rodando os gates $GATES_DO_HOOK (tipos, lint e regras de camada)..."
+echo "pre-commit: rodando os gates $GATES_DO_HOOK (tipos, lint, regras de camada e documentação)..."
 "$NODE" scripts/gates.mjs --only "$GATES_DO_HOOK"
 status=$?
 if [ "$status" -ne 0 ]; then
