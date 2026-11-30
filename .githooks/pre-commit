@@ -1,0 +1,92 @@
+#!/bin/sh
+# Hook pre-commit do Balcão. POSIX sh (roda no dash e no bash 3.2 do macOS).
+# Fica ativo pelo `npm run up`, que faz `git config core.hooksPath .githooks`
+# (a config é do repositório, então vale também para as worktrees dele).
+#
+# Antes de cada commit, roda os gates abaixo pelo orquestrador
+# (scripts/gates.mjs, a mesma saída "G<n> <arquivo>" do `npm run gates`)
+# e BLOQUEIA o commit (sai com código diferente de zero) se algum falhar:
+#
+#   G1   TIPOS: tsc --noEmit em api/ e em web/ (zero erro de tipo)
+#   G2   LINT:  eslint em api/ e em web/, sem erro e sem warning
+#               (variável/import/parâmetro sem uso, `any` explícito, supressões)
+#   G4   api/src/http/ não importa @prisma/client nem api/src/repositories/
+#   G5   process.env só em api/src/config/; import.meta.env só em web/src/config/
+#   G6   api/src/services/ não importa express, multer nem api/src/http/
+#   G7   openai só em api/src/integrations/
+#   G8   web/ não importa nada de api/
+#   G9   nenhum import circular em api/src/ nem em web/src/
+#   G11  sem endereço fixo (localhost, /tmp, URL com porta...) fora de config/
+#   G12  @prisma/client só em api/src/repositories/
+#
+# Ficam fora do hook, para não travar commit de trabalho em andamento, e
+# continuam no `npm run gates` completo: G3 (testes unitários) e G10 (arquivo,
+# export ou dependência sem uso).
+#
+# Os gates olham os arquivos da pasta (a árvore de trabalho), não só o que foi
+# adicionado com `git add`.
+GATES_DO_HOOK="G1,G2,G4,G5,G6,G7,G8,G9,G11,G12"
+
+RAIZ=$(git rev-parse --show-toplevel) || exit 1
+cd "$RAIZ" || exit 1
+
+# --- Node >= 22: o do PATH ou o mais novo do nvm/volta/homebrew --------------
+major_de() {
+  "$1" -e 'process.stdout.write(process.versions.node.split(".")[0])' 2>/dev/null
+}
+
+eh_numero() {
+  case "$1" in '' | *[!0-9]*) return 1 ;; *) return 0 ;; esac
+}
+
+NODE=""
+NODE_DO_PATH=$(command -v node 2>/dev/null)
+if [ -n "$NODE_DO_PATH" ]; then
+  m=$(major_de "$NODE_DO_PATH")
+  if eh_numero "$m" && [ "$m" -ge 22 ]; then NODE=$NODE_DO_PATH; fi
+fi
+if [ -z "$NODE" ]; then
+  MAIOR=0
+  for candidato in "${NVM_DIR:-$HOME/.nvm}"/versions/node/*/bin/node \
+    "$HOME"/.volta/bin/node /opt/homebrew/bin/node /usr/local/bin/node; do
+    [ -x "$candidato" ] || continue
+    m=$(major_de "$candidato")
+    eh_numero "$m" || continue
+    if [ "$m" -ge 22 ] && [ "$m" -gt "$MAIOR" ]; then
+      MAIOR=$m
+      NODE=$candidato
+    fi
+  done
+fi
+
+if [ -z "$NODE" ]; then
+  echo "pre-commit: commit BLOQUEADO: não achei Node.js 22 ou mais novo." >&2
+  echo "  Procurei o 'node' do PATH e ~/.nvm/versions/node/*/bin, ~/.volta/bin, /opt/homebrew/bin e /usr/local/bin." >&2
+  echo "  Instale um Node LTS >= 22 (ex.: nvm install 22) e tente de novo." >&2
+  exit 1
+fi
+# npm do mesmo Node (o gates.mjs usa o npm se precisar instalar dependências)
+PATH=$(dirname "$NODE"):$PATH
+export PATH
+
+# --- Dependências: numa cópia nova (ex.: worktree sem `npm run up`) ----------
+for pasta in . api web; do
+  if [ ! -d "$pasta/node_modules" ]; then
+    echo "pre-commit: $pasta/node_modules não existe; o gates.mjs vai rodar npm ci (só desta vez, pode levar 1-2 min)."
+    echo "  Para subir o ambiente desta cópia de uma vez: npm run up"
+  fi
+done
+
+# --- Gates -------------------------------------------------------------------
+echo "pre-commit: rodando os gates $GATES_DO_HOOK (tipos, lint e regras de camada)..."
+"$NODE" scripts/gates.mjs --only "$GATES_DO_HOOK"
+status=$?
+if [ "$status" -ne 0 ]; then
+  echo >&2
+  echo "pre-commit: commit BLOQUEADO: os gates acima falharam (código $status)." >&2
+  echo "  Cada linha 'G<n> <arquivo>' é uma violação; o detalhe (linha e mensagem) está nos blocos '---' acima." >&2
+  echo "  Para ver de novo:  npm run gates -- --only $GATES_DO_HOOK" >&2
+  echo "  Todos os gates:    npm run gates" >&2
+  exit 1
+fi
+exit 0

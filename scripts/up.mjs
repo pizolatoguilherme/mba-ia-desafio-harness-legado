@@ -160,6 +160,10 @@ function ensureTestDb(dbPort) {
 
 async function main() {
   console.log(`Balcão: subindo a cópia ${ctx.id}\n  pasta: ${ctx.root}\n`)
+  // Hook pre-commit versionado (.githooks/pre-commit: gates de tipo, lint e camadas).
+  // Primeiro passo, para valer mesmo se a subida falhar adiante. A config é do
+  // repositório, então vale também para as worktrees (cada uma usa o .githooks dela).
+  if (isGitRepo(ctx.root)) spawnSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: ctx.root, stdio: 'ignore' })
   const dockerErr = dockerAvailable()
   if (dockerErr) throw new Error(dockerErr)
   fs.mkdirSync(ctx.logsDir, { recursive: true })
@@ -267,9 +271,6 @@ async function main() {
   if (!(await waitFor(`${urls.web}/`, { check: answers, timeoutMs: 60000, pid: state.pids.web }))) {
     throw new StepError(`o front não respondeu em ${urls.web}`, SERVICES.web.log)
   }
-
-  // 9. Hooks do Git versionados.
-  if (isGitRepo(ctx.root)) spawnSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: ctx.root, stdio: 'ignore' })
 
   const ai = (env.vars.AI_MODE || 'fake').replace(/^"|"$/g, '')
   console.log(`
