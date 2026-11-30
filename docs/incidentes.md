@@ -19,3 +19,15 @@ Cada entrada é um erro real de um agente (Claude Code e seus subagentes) cometi
 - **O que aconteceu:** depois de corrigir o escopo do knip (a primeira execução lia `blackbox/` e `harness/`), o subagente percebeu que nada impedia um `ignore` ou um `project` estreito no `knip.json` de tirar arquivos de `src` da G10. O knip não informa o que analisou, então os gates continuariam passando. É a armadilha que o enunciado descreve: "uma opção errada pode desligar uma regra sem nenhum aviso".
 - **Mudança no harness:** `scripts/gates.mjs` reprova o `knip.json` que tiver qualquer chave `ignore*` ou cujo `project` não cubra `src/**`, e reporta isso como `G10 knip: erro de execução`. Guardas equivalentes conferem a cobertura de `tsc` (`--listFiles`), ESLint, Vitest e dependency-cruiser: todo arquivo de `src` tem de aparecer na análise.
 - **Commit:** `88fc8ab`
+
+## 4. Tipo morto na API escondido por um import proibido do web
+
+- **O que aconteceu:** durante a correção em paralelo, o agente da API notou que `TriageStatus` (`api/src/domain/ticket.ts`) só era "usado" pelo import que o web fazia de `api/` (violação G8). O `g10-tipos.mjs`, escrito pelo agente dos gates, contava esse import entre workspaces como uso. Enquanto a G8 estivesse violada, a G10 não via tipo morto na API, e o agente do web, ao corrigir a G8, fez surgir uma violação "nova" em `api/` sem entender de onde vinha.
+- **Mudança no harness:** `scripts/gates/g10-tipos.mjs` só conta como uso um import dentro do mesmo workspace. Foi criada a variação `harness/variacoes/violacoes/G10-v7-tipo-usado-so-pelo-web`.
+- **Commit:** `0fb68f1`
+
+## 5. Worktrees de agentes deixavam o repositório "sujo" e travavam o kit
+
+- **O que aconteceu:** os dois subagentes da refatoração rodaram em worktrees criadas pelo Claude Code dentro do próprio repositório, em `.claude/worktrees/`. A pasta apareceu como não rastreada no `git status` da main, e o `kit-gates/verificar.sh` (e o `harness/variacoes/verificar.sh`) se recusam a rodar com pendências. Quem rodasse o kit depois de usar agentes em paralelo ficaria travado sem motivo aparente.
+- **Mudança no harness:** `.gitignore` passou a ignorar `.claude/worktrees/`.
+- **Commit:** `1cbfac8`
