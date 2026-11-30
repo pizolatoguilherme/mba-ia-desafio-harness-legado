@@ -394,11 +394,79 @@ async function checkScript(script, mapFn) {
   return result
 }
 
+// Guarda do knip.json. O knip não lista o que analisou, então uma config que
+// estreita a análise desligaria a G10 sem aviso. Só passa a config com as
+// chaves conhecidas, sem `ignore*`, sem tirar tipo de problema da G10 (por
+// `include`, `exclude` ou `rules`), com `entry` exatamente igual à lista abaixo
+// (um glob largo como `src/**` tornaria todo arquivo "usado") e `project`
+// cobrindo src/** sem negação. Mudou uma entrada de propósito? Atualize aqui.
+const KNIP_ENTRIES = {
+  api: [
+    'src/main.ts',
+    'src/jobs/triage-worker.ts',
+    'prisma/seed.ts',
+    'src/**/*.test.ts',
+    'test/**/*.{ts,mts,js,mjs}',
+    '*.config.{ts,mts,cts,js,mjs,cjs}',
+  ],
+  web: ['src/main.tsx', 'index.html', '*.config.{ts,mts,cts,js,mjs,cjs}'],
+}
+// Tipos de problema da G10 (o `dependencies` do include cobre também
+// devDependencies e optionalPeerDependencies).
+const KNIP_G10_INCLUDE = ['files', 'dependencies', 'exports', 'nsExports', 'types', 'nsTypes', 'enumMembers', 'duplicates']
+const KNIP_G10_TYPES = [...KNIP_G10_INCLUDE, 'devDependencies', 'optionalPeerDependencies']
+
+function knipConfigProblems() {
+  const out = []
+  const file = path.join(ROOT, 'knip.json')
+  if (!fs.existsSync(file)) return ['knip.json ausente']
+  const cfg = parseJson(fs.readFileSync(file, 'utf8'))
+  if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) return ['knip.json não é um objeto JSON válido']
+  const list = (v) => [].concat(v ?? [])
+  for (const k of Object.keys(cfg)) {
+    if (/^ignore/i.test(k)) out.push(`knip.json não pode usar ${k}`)
+    else if (!['$schema', 'include', 'exclude', 'rules', 'workspaces'].includes(k)) out.push(`knip.json: chave ${k} não permitida pela guarda`)
+  }
+  if (cfg.include !== undefined) {
+    const missing = KNIP_G10_INCLUDE.filter((t) => !list(cfg.include).includes(t))
+    if (missing.length) out.push(`knip.json: include tira da análise ${missing.join(', ')}`)
+  }
+  const excluded = list(cfg.exclude).filter((t) => KNIP_G10_TYPES.includes(t))
+  if (excluded.length) out.push(`knip.json: exclude tira da análise ${excluded.join(', ')}`)
+  for (const [t, level] of Object.entries(cfg.rules || {})) {
+    if (KNIP_G10_TYPES.includes(t) && level !== 'error') out.push(`knip.json: rules.${t} = ${JSON.stringify(level)} desliga a G10`)
+  }
+  const wsNames = Object.keys(cfg.workspaces || {})
+  for (const ws of wsNames) if (!(ws in KNIP_ENTRIES)) out.push(`knip.json: workspace ${ws} não permitido pela guarda`)
+  for (const [ws, expected] of Object.entries(KNIP_ENTRIES)) {
+    const w = cfg.workspaces?.[ws]
+    if (!w || typeof w !== 'object') {
+      out.push(`knip.json: falta workspaces.${ws}`)
+      continue
+    }
+    for (const k of Object.keys(w)) {
+      if (/^ignore/i.test(k)) out.push(`knip.json não pode usar workspaces.${ws}.${k}`)
+      else if (!['entry', 'project'].includes(k)) out.push(`knip.json: chave workspaces.${ws}.${k} não permitida pela guarda`)
+    }
+    const entry = list(w.entry)
+    const extra = entry.filter((g) => !expected.includes(g))
+    const lacking = expected.filter((g) => !entry.includes(g))
+    if (extra.length) out.push(`knip.json: workspaces.${ws}.entry tem entrada fora da lista do gates.mjs: ${extra.join(', ')}`)
+    if (lacking.length) out.push(`knip.json: workspaces.${ws}.entry sem ${lacking.join(', ')}`)
+    const project = list(w.project)
+    if (!project.some((g) => /^src\/\*\*\/\*\./.test(g) && /tsx?/.test(g))) out.push(`knip.json: workspaces.${ws}.project precisa cobrir src/**`)
+    const negated = project.filter((g) => String(g).startsWith('!'))
+    if (negated.length) out.push(`knip.json: workspaces.${ws}.project não pode ter negação: ${negated.join(', ')}`)
+  }
+  return out
+}
+
 async function checkKnip() {
-  const result = { violations: [], errors: [], details: [] }
+  const reasons = knipConfigProblems()
+  const result = { violations: [], errors: [...reasons], details: [], reasons }
   const bin = binOf(ROOT, 'knip')
-  if (!bin) return { ...result, errors: [missingTool('knip', '.')] }
-  const res = await run(process.execPath, [bin, '--no-progress', '--no-config-hints', '--reporter', 'json', '--workspace', 'api', '--workspace', 'web'])
+  if (!bin) return { ...result, errors: [...result.errors, missingTool('knip', '.')] }
+  const res = await run(process.execPath, [bin, '--config', 'knip.json', '--no-progress', '--no-config-hints', '--reporter', 'json', '--workspace', 'api', '--workspace', 'web'])
   const data = parseJson(res.stdout)
   if (res.code > 1 || !data || !Array.isArray(data.issues)) {
     result.errors.push(`knip (código ${res.code}): ${tail(res.stderr || res.stdout)}`)
@@ -428,17 +496,6 @@ async function checkKnip() {
     }
   }
   if (res.code === 1 && result.violations.length === 0) result.errors.push(`knip saiu com código 1 sem problemas em api/ ou web/: ${tail(res.stderr || res.stdout)}`)
-  // Guarda da config: o knip não lista o que analisou, então a config não pode
-  // ter `ignore*` nem deixar src/ fora de `project` (desligaria a G10 sem aviso).
-  const cfg = parseJson(fs.readFileSync(path.join(ROOT, 'knip.json'), 'utf8')) || {}
-  const scopes = [['knip.json', cfg], ...Object.entries(cfg.workspaces || {}).map(([k, v]) => [`workspaces.${k}`, v])]
-  for (const [where, obj] of scopes) {
-    for (const k of Object.keys(obj || {})) if (/^ignore/i.test(k)) result.errors.push(`knip.json não pode usar ${where}.${k}`)
-  }
-  for (const ws of ['api', 'web']) {
-    const project = [].concat(cfg.workspaces?.[ws]?.project || [])
-    if (!project.some((g) => /^src\/\*\*\/\*\./.test(g) && /tsx?/.test(g))) result.errors.push(`knip.json: workspaces.${ws}.project precisa cobrir src/**`)
-  }
   return result
 }
 
@@ -543,7 +600,8 @@ async function main() {
     }
     for (const rule of o.errors.length ? o.check.rules.filter((r) => only.has(r)) : []) {
       const key = `${rule}\0${o.check.tool}: erro de execução\0`
-      if (!byKey.has(key)) byKey.set(key, { rule, file: `${o.check.tool}: erro de execução`, details: [] })
+      // `reasons`: motivo curto de uma linha (ex.: guarda de config), vai na lista final.
+      if (!byKey.has(key)) byKey.set(key, { rule, file: `${o.check.tool}: erro de execução`, details: [...(o.reasons || [])] })
     }
   }
   const lines = [...byKey.values()]
