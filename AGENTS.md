@@ -30,7 +30,7 @@ Central de chamados: API Express + Prisma + Postgres (`api/`), worker de triagem
 ## Quando um gate falha
 - Corrija o código. Proibido: `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `any`, excluir arquivo em `eslint.config.mjs`, `.dependency-cruiser.cjs`, `knip.json` ou tsconfig. Os gates conferem a cobertura e reprovam config que esconde arquivo.
 - Mexeu em config de gate? Rode `bash kit-gates/verificar.sh . "npm run gates"`, `bash harness/variacoes/verificar.sh . "npm run gates"` e `bash harness/regras-proprias/verificar.sh . "npm run gates"` (git status limpo; tudo deve sair `barrada`).
-- Mudou um comando ou caminho? Atualize este arquivo e o `README.md` (o G13 cobra).
+- Mudou um comando ou caminho? Atualize este arquivo e o `README.md` (o G13 cobra). Mudou `AGENTS.md`, `CLAUDE.md` ou `README.md` e o verificador das regras próprias diz `NÃO APLICADA`? Regere o patch G13 (`harness/regras-proprias/README.md`).
 
 ## Restrições do desafio
 - A API HTTP não muda (rotas, corpos, status, códigos de erro). Prova: `cd blackbox && npm ci && API_URL=<API impressa pelo up> npm test` e o snapshot de `harness/contrato/README.md`.
